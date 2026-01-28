@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometric Practice Test</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f9f9f9; padding:20px; }
+.container { max-width:720px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,.1);}
+h1{text-align:center;}
+.question{font-weight:bold;margin-bottom:15px;}
+.options button{width:100%;padding:10px;margin:6px 0;text-align:left;border-radius:5px;border:1px solid #ccc;background:#f0f0f0;cursor:pointer;}
+.options button:hover{background:#e0e0e0;}
+.feedback{margin-top:10px;font-weight:bold;}
+.next-btn,.start-btn{margin-top:20px;padding:10px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;}
+input{width:100%;padding:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Prometric Practice Test</h1>
+
+<div id="nameScreen">
+<label>Enter Your Name:</label>
+<input id="takerName" placeholder="Your Name">
+<button class="start-btn" id="startBtn">Start Test</button>
+</div>
+
+<div id="quiz" style="display:none;">
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback"></div>
+<button id="nextBtn" class="next-btn">Next</button>
+</div>
+
+<div id="result" style="display:none;">
+<h2>Test Result</h2>
+<p>Name: <span id="displayName"></span></p>
+<p>Score: <span id="score"></span> / <span id="total"></span></p>
+</div>
+</div>
+
+<script>
+const questions = [
+
+{q:"Post-CABG patient sudden hypotension, chest tube output 300 mL/hr. Priority?",o:["Suspect surgical bleeding","Give diuretics","Increase sedation","Restrict fluids"],a:0,unsafe:true},
+{q:"Cardiogenic shock with PCWP high and CI low. Best drug?",o:["Dobutamine","Phenylephrine","Esmolol","Nitroprusside"],a:0,unsafe:true},
+{q:"STEMI patient develops new holosystolic murmur and pulmonary edema. Cause?",o:["Papillary muscle rupture","Ventricular aneurysm","Pericarditis","Dressler syndrome"],a:0,unsafe:true},
+{q:"Post-cardiac surgery sudden hypotension, JVP elevated, equalized pressures. Diagnosis?",o:["Cardiac tamponade","Hypovolemia","PE","Septic shock"],a:0,unsafe:true},
+{q:"Severe aortic stenosis with syncope. Hemodynamic risk?",o:["Fixed cardiac output","High preload tolerance","Low afterload sensitivity","Tachycardia benefit"],a:0,unsafe:true},
+{q:"IABP timing: balloon inflates during?",o:["Diastole","Systole","Isovolumetric contraction","End-systole"],a:0,unsafe:true},
+{q:"Post-MI patient sudden hypotension, clear lungs, JVP high. Likely?",o:["RV infarction","LV failure","Tamponade","PE"],a:0,unsafe:true},
+{q:"VT with pulse and hypotension. Immediate action?",o:["Synchronized cardioversion","Defibrillation","Amiodarone drip","Vagal maneuvers"],a:0,unsafe:true},
+{q:"Post-op valve replacement sudden hemolysis, dark urine. Cause?",o:["Paravalvular leak","AKI","Rhabdomyolysis","Transfusion reaction"],a:0,unsafe:true},
+{q:"Acute severe MR causes?",o:["Pulmonary edema","Systemic hypertension","Bradycardia","RV failure first"],a:0,unsafe:true},
+
+{q:"Cardiac arrest with PEA. Reversible H/T cause?",o:["Hypovolemia","Hypertension","Hyperglycemia","Hypothermia"],a:0,unsafe:true},
+{q:"Post-CABG atrial fibrillation priority?",o:["Rate control","Immediate cardioversion","Anticoagulation only","Observe"],a:0,unsafe:true},
+{q:"Hypertrophic cardiomyopathy hypotension worsens with?",o:["Inotropes","Beta-blockers","Fluids","Afterload increase"],a:0,unsafe:true},
+{q:"Cardiogenic shock vasopressor of choice?",o:["Norepinephrine","Dopamine","Phenylephrine","Vasopressin alone"],a:0,unsafe:true},
+{q:"Acute pericarditis ECG finding?",o:["Diffuse ST elevation","ST depression","T-wave inversion only","QT prolongation"],a:0,unsafe:true},
+{q:"Mechanical valve patient subtherapeutic INR risk?",o:["Valve thrombosis","Bleeding","Endocarditis","Hemolysis"],a:0,unsafe:true},
+{q:"Post-MI ventricular septal rupture leads to?",o:["Acute heart failure","Bradycardia","Hypertension","Isolated RV failure"],a:0,unsafe:true},
+{q:"Severe hyperkalemia arrhythmia first line?",o:["Calcium gluconate","Insulin","Dialysis","Loop diuretic"],a:0,unsafe:true},
+{q:"Acute decomp HF pulmonary edema best first action?",o:["Non-invasive ventilation","IV fluids","Beta-blocker","Morphine only"],a:0,unsafe:true},
+{q:"Cardiac tamponade paradoxical pulse cause?",o:["Impaired ventricular filling","LV ischemia","Arrhythmia","Valve obstruction"],a:0,unsafe:true},
+
+{q:"Post-op CABG low urine output, low MAP. Priority?",o:["Assess perfusion","Give diuretic","Restrict fluids","Observe"],a:0,unsafe:true},
+{q:"Acute aortic dissection pain description?",o:["Tearing radiating to back","Crushing substernal","Pleuritic","Burning epigastric"],a:0,unsafe:true},
+{q:"Unstable bradycardia first drug?",o:["Atropine","Adenosine","Amiodarone","Epinephrine drip"],a:0,unsafe:true},
+{q:"Cardiogenic shock lactate rising indicates?",o:["Ongoing hypoperfusion","Recovery","Renal clearance","Lab error"],a:0,unsafe:true},
+{q:"Post-PCI groin swelling hypotension. Suspect?",o:["Retroperitoneal bleed","Pseudoaneurysm","Hematoma only","Infection"],a:0,unsafe:true},
+{q:"Acute HF with preserved EF precipitant?",o:["Hypertension","Hypovolemia","Bradycardia","Valve stenosis only"],a:0,unsafe:true}
+];
+
+/* =========================
+   NEURO-ICU — 27 ITEMS
+========================= */
+const questions_NEURO_ICU = [
+{q:"Severe TBI sudden unilateral dilated pupil. Immediate concern?",o:["Herniation","Seizure","Medication effect","Stroke"],a:0,unsafe:true},
+{q:"SAH patient worst headache of life. Priority imaging?",o:["Non-contrast CT","MRI","CT angiography first","Lumbar puncture"],a:0,unsafe:true},
+{q:"ICP management first-line positioning?",o:["Head midline elevated","Trendelenburg","Flat supine","Side-lying"],a:0,unsafe:true},
+{q:"Post-TBI hypotension outcome impact?",o:["Worsens mortality","Improves CPP","No effect","Protective"],a:0,unsafe:true},
+{q:"Neuro patient polyuria, Na 156, low urine specific gravity. Dx?",o:["Diabetes insipidus","SIADH","CSW","AKI"],a:0,unsafe:true},
+{q:"Status epilepticus after benzos next drug?",o:["Phenytoin","Naloxone","Acetaminophen","Mannitol"],a:0,unsafe:true},
+{q:"Stroke patient sudden headache vomiting decreased LOC. Suspect?",o:["Hemorrhagic conversion","Edema only","Seizure","Hypoglycemia"],a:0,unsafe:true},
+{q:"ICP spike during suctioning prevented by?",o:["Pre-oxygenation","Deep suction","Hyperventilation","Trendelenburg"],a:0,unsafe:true},
+{q:"GCS drops from 12 to 8. Action?",o:["Secure airway","Observe","Give fluids","Reassess later"],a:0,unsafe:true},
+{q:"Acute ischemic stroke BP management before tPA?",o:["Allow permissive HTN","Lower aggressively","Normalize immediately","Give diuretic"],a:0,unsafe:true},
+
+{q:"Neuro ICU sudden bradycardia hypertension irregular respirations. Indicates?",o:["Cushing reflex","Vagal response","Seizure","Hypoxia"],a:0,unsafe:true},
+{q:"Post-craniotomy clear nasal drainage. Meaning?",o:["CSF leak","Allergic rhinitis","Infection","Normal finding"],a:0,unsafe:true},
+{q:"Spinal cord injury at T6 risk?",o:["Autonomic dysreflexia","Neurogenic shock only","SIADH","Respiratory alkalosis"],a:0,unsafe:true},
+{q:"Acute epidural hematoma classic feature?",o:["Lucid interval","Gradual decline","No headache","Bilateral deficits"],a:0,unsafe:true},
+{q:"ICP waveform with high P2 suggests?",o:["Decreased compliance","Normal ICP","Arterial artifact","Hypovolemia"],a:0,unsafe:true},
+{q:"Seizure prophylaxis after TBI duration?",o:["7 days","24 hours","Indefinite","Until discharge"],a:0,unsafe:true},
+{q:"Cerebral perfusion pressure formula?",o:["MAP − ICP","ICP − MAP","SBP − DBP","CO × SV"],a:0,unsafe:true},
+{q:"Neuro ICU fever impact?",o:["Increases metabolic demand","Neuroprotective","No effect","Lowers ICP"],a:0,unsafe:true},
+{q:"Myasthenic crisis first priority?",o:["Assess ventilation","Give anticholinesterase","Sedate","Restrict fluids"],a:0,unsafe:true},
+{q:"Guillain-Barré monitoring focus?",o:["Respiratory function","Reflexes","Pain score","BP only"],a:0,unsafe:true},
+
+{q:"SAH vasospasm prevention?",o:["Nimodipine","Heparin","Steroids","Mannitol"],a:0,unsafe:true},
+{q:"Neurogenic shock hallmark?",o:["Hypotension with bradycardia","Tachycardia","Warm flushed skin only","Hypertension"],a:0,unsafe:true},
+{q:"Post-LP severe headache relieved lying flat. Cause?",o:["CSF leak","ICP rise","Meningitis","Bleed"],a:0,unsafe:true},
+{q:"Brain death confirmation requires?",o:["Apnea test","EEG only","CT scan","MRI"],a:0,unsafe:true},
+{q:"Acute hydrocephalus sign?",o:["Decreased LOC","Hypertension only","Bradycardia only","Hyperreflexia"],a:0,unsafe:true},
+{q:"Stroke patient aspiration risk highest when?",o:["Decreased LOC","Stable awake","On oxygen","Afebrile"],a:0,unsafe:true},
+{q:"Post-ictal phase priority?",o:["Airway protection","Pain control","CT scan","Sedation"],a:0,unsafe:true}
+];
+
+/* =========================
+   MICU — 26 ITEMS
+========================= */
+const questions_MICU = [
+{q:"Septic shock first-line vasopressor?",o:["Norepinephrine","Dopamine","Phenylephrine","Dobutamine"],a:0,unsafe:true},
+{q:"ARDS diagnostic criterion?",o:["PaO2/FiO2 ≤300","High wedge pressure","Cardiomegaly","Hypercapnia"],a:0,unsafe:true},
+{q:"Sepsis bundle first 3-hour priority?",o:["Broad-spectrum antibiotics","Vasopressors","Steroids","Bicarbonate"],a:0,unsafe:true},
+{q:"Ventilator high peak pressure sudden cause?",o:["Tube obstruction","Low compliance","PEEP too low","Low FiO2"],a:0,unsafe:true},
+{q:"DKA potassium normal before insulin indicates?",o:["Total body deficit","Hyperkalemia","Renal failure","Adequate stores"],a:0,unsafe:true},
+{q:"Severe asthma ventilated permissive hypercapnia rationale?",o:["Avoid barotrauma","Improve oxygenation","Reduce sedation","Increase RR"],a:0,unsafe:true},
+{q:"Septic shock refractory to fluids and pressors. Add?",o:["Hydrocortisone","Albumin","Bicarbonate","Diuretic"],a:0,unsafe:true},
+{q:"Ventilator-associated pneumonia prevention?",o:["HOB elevation","Routine antibiotics","Supine position","Daily CXR"],a:0,unsafe:true},
+{q:"Massive GI bleed shock index elevated. Interpretation?",o:["Severe hypovolemia","Septic shock","Cardiogenic shock","Neurogenic shock"],a:0,unsafe:true},
+{q:"Acute respiratory alkalosis common ICU cause?",o:["Anxiety/pain","Renal failure","COPD","DKA"],a:0,unsafe:true},
+
+{q:"Lactic acidosis in sepsis indicates?",o:["Poor perfusion","Renal failure","Respiratory failure","Medication effect"],a:0,unsafe:true},
+{q:"Ventilator auto-PEEP management?",o:["Increase expiratory time","Increase RR","Increase VT","Add PEEP"],a:0,unsafe:true},
+{q:"ICU patient sudden hypotension after line removal upright. Cause?",o:["Air embolism","Bleeding","Vasovagal","Arrhythmia"],a:0,unsafe:true},
+{q:"Severe hyponatremia with seizures treatment?",o:["Hypertonic saline","Fluid restriction","Loop diuretic","Observe"],a:0,unsafe:true},
+{q:"CRRT hypotension first nursing action?",o:["Reduce ultrafiltration","Increase pressor","Stop anticoagulant","Give diuretic"],a:0,unsafe:true},
+{q:"Septic shock MAP goal?",o:["≥65 mmHg","≥55 mmHg","≥75 mmHg","Any MAP"],a:0,unsafe:true},
+{q:"ICU rhabdomyolysis renal protection?",o:["Aggressive IV fluids","Fluid restriction","Dialysis first","Diuretics"],a:0,unsafe:true},
+{q:"Hypercapnic respiratory failure primary cause?",o:["Ventilatory failure","Hypoxemia","Anemia","Shunt"],a:0,unsafe:true},
+{q:"Massive transfusion electrolyte risk?",o:["Hypocalcemia","Hypernatremia","Hypokalemia","Metabolic alkalosis"],a:0,unsafe:true},
+{q:"Septic shock lactate clearance indicates?",o:["Improved perfusion","Renal recovery","Antibiotic effect only","Fluid overload"],a:0,unsafe:true},
+
+{q:"ICU patient delirium risk factor?",o:["Sleep deprivation","Young age","Normal vision","Short stay"],a:0,unsafe:true},
+{q:"ARDS prone positioning benefit?",o:["Improves oxygenation","Decreases CO2","Reduces sedation","Lowers mortality immediately"],a:0,unsafe:true},
+{q:"Acute upper GI bleed airway priority?",o:["Protect airway","IV fluids first","NG tube","Octreotide"],a:0,unsafe:true},
+{q:"Septic shock cold extremities on pressors indicate?",o:["Poor perfusion","Recovery","Normal response","Allergy"],a:0,unsafe:true},
+{q:"Ventilator low minute ventilation alarm cause?",o:["Apnea","Bronchospasm","High PEEP","Secretions"],a:0,unsafe:true},
+{q:"Refractory hyperkalemia definitive treatment?",o:["Hemodialysis","Insulin","Calcium","Bicarbonate"],a:0,unsafe:true}
+];
+
+
+// shuffle
+function shuffleQuestion(q){
+  const o=[...q.o];const c=o[q.a];
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  return {...q,o,a:o.indexOf(c)};
+}
+
+let shuffled=questions.map(shuffleQuestion);
+let i=0,score=0,name="";
+
+function showQ(){
+  const q=shuffled[i];
+  question.innerText=`Q${i+1}. ${q.q}`;
+  options.innerHTML="";
+  q.o.forEach((t,x)=>{
+    const b=document.createElement("button");
+    b.innerText=String.fromCharCode(65+x)+". "+t;
+    b.onclick=()=>check(x);
+    options.appendChild(b);
+  });
+  feedback.innerText="";
+}
+
+function check(x){
+  const q=shuffled[i];
+  if(x===q.a){feedback.innerText="Correct";feedback.style.color="green";score++;}
+  else{feedback.innerText="Wrong. Correct: "+q.o[q.a];feedback.style.color="red";}
+  nextBtn.style.display="block";
+}
+
+nextBtn.onclick=()=>{
+  i++;
+  if(i<shuffled.length){showQ();nextBtn.style.display="none";}
+  else{
+    quiz.style.display="none";
+    result.style.display="block";
+    displayName.innerText=name;
+    scoreSpan.innerText=score;
+    total.innerText=shuffled.length;
+  }
+};
+
+startBtn.onclick=()=>{
+  if(!takerName.value.trim()) return alert("Enter name");
+  name=takerName.value;
+  nameScreen.style.display="none";
+  quiz.style.display="block";
+  nextBtn.style.display="none";
+  showQ();
+};
+</script>
+</body>
+</html>
